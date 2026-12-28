@@ -2,7 +2,7 @@
 
 **Boundary-Aware Graph Collaboration for Federated Retrieval-Augmented Generation**
 
-This repository provides the research implementation of BOND-RAG, a federated retrieval-augmented generation framework designed for cross-client evidence retrieval under a constrained client-access budget.
+Research implementation of BOND-RAG, a federated retrieval-augmented generation framework for cross-client evidence retrieval under a client-access budget.
 
 ## Overview
 
@@ -10,9 +10,9 @@ BOND-RAG constructs local graph–text indexes at individual clients, aligns ent
 
 ## Installation
 
-The implementation uses Python, CUDA-enabled PyTorch, LightRAG, BGE-M3, and Qwen2.5-7B-Instruct. Software dependencies are specified in `pyproject.toml`. The reported experiments were conducted using an NVIDIA GeForce RTX 5090 GPU. The installed PyTorch and CUDA versions must be compatible with the target hardware and GPU driver.
+The implementation uses Python, CUDA-enabled PyTorch, LightRAG, BGE-M3, and Qwen2.5-7B-Instruct. Software dependencies are specified in `pyproject.toml`. The reported experiments were conducted using an NVIDIA GeForce RTX 5090 GPU.
 
-Execute the following commands from the repository root to configure the experimental environment:
+Environment setup from the repository root:
 
 ```bash
 conda create -n bond-rag python=3.12 -y
@@ -21,7 +21,7 @@ python -m pip install --upgrade pip setuptools wheel
 python -m pip install -e '.[dev]'
 ```
 
-Language model inference requires vLLM compatible with the target GPU and PyTorch/CUDA environment. Configure the Python module search path:
+Language model inference requires vLLM compatible with the target GPU and PyTorch/CUDA environment. Python module search path:
 
 ```bash
 export PYTHONPATH="$PWD:$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
@@ -29,7 +29,7 @@ export PYTHONPATH="$PWD:$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
 
 ## Data and model preparation
 
-The experimental evaluation is conducted on three benchmarks: HotpotQA (distractor development split), 2WikiMultiHopQA (development split), and RAGBench EManual (an expanded evaluation set derived from the training split). This repository does not redistribute the original datasets or model weights.
+The evaluation uses the HotpotQA distractor development split, the 2WikiMultiHopQA development split, and an expanded evaluation set derived from the RAGBench EManual training split. Original datasets and model weights are not redistributed.
 
 | Dataset | Evaluation queries per run | Clients | Source |
 | :--- | ---: | ---: | :--- |
@@ -37,13 +37,13 @@ The experimental evaluation is conducted on three benchmarks: HotpotQA (distract
 | 2WikiMultiHopQA | 300 | 10 | [2WikiMultiHopQA](https://github.com/Alab-NII/2wikimultihop) |
 | EManual | 300 | 10 | [RAGBench EManual](https://huggingface.co/datasets/galileo-ai/ragbench/tree/main/emanual) |
 
-Acquire the original datasets using the following script:
+Dataset acquisition:
 
 ```bash
 bash scripts/download_data.sh
 ```
 
-If automated download is unavailable, obtain the original dataset files separately and place them at the following paths:
+Source dataset paths:
 
 ```text
 data/raw/hotpot_dev_distractor_v1.json
@@ -52,38 +52,38 @@ data/raw/emanual_ragbench/train-00000-of-00001.parquet
 data/raw/emanual_ragbench/test-00000-of-00001.parquet
 ```
 
-Subsequently, execute the data verification script:
+Data verification:
 
 ```bash
 python scripts/verify_data.py
 ```
 
-To support reproducibility, the data acquisition and verification procedure records SHA-256 checksums of the source files in `data/raw/download_sha256.json`. The 2WikiMultiHopQA download script specifies a pinned mirror. Following data preparation, the 15 reference query digests are verified, and the document-to-client assignment for each prepared dataset is stored in its corresponding `client_partitions.json` file.
+The data acquisition and verification procedure records SHA-256 checksums in `data/raw/download_sha256.json`. The 2WikiMultiHopQA downloader uses a pinned mirror. Data preparation verifies the 15 reference query digests and stores document-to-client assignments in `client_partitions.json` for each prepared dataset.
 
-Retrieve the embedding and language generation model weights:
+Model acquisition:
 
 ```bash
 HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 \
 python -m bond_rag_core --config configs/hotpot300_10clients.yaml download --what models
 ```
 
-The embedding model [BAAI/bge-m3](https://huggingface.co/BAAI/bge-m3) and the generation model [Qwen/Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) are stored in `models/bge-m3` and `models/Qwen2.5-7B-Instruct`, respectively. Use identical model weights across experiments.
+The embedding model [BAAI/bge-m3](https://huggingface.co/BAAI/bge-m3) and the generation model [Qwen/Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) are stored in `models/bge-m3` and `models/Qwen2.5-7B-Instruct`, respectively.
 
 ### Language model inference service
 
-Initialize the vLLM inference service in a separate terminal:
+Start the vLLM inference service in a separate terminal:
 
 ```bash
 QWEN_GPU=0 QWEN_PORT=8000 bash scripts/start_qwen.sh
 ```
 
-The experimental configurations specify the OpenAI-compatible endpoint `http://127.0.0.1:8000/v1` and the served model identifier `Qwen/Qwen2.5-7B-Instruct`. Verify service availability before initiating the experiments:
+The configured inference endpoint is `http://127.0.0.1:8000/v1`, with served model identifier `Qwen/Qwen2.5-7B-Instruct`. Service verification:
 
 ```bash
 curl -fsS http://127.0.0.1:8000/v1/models
 ```
 
-Assign embedding and language model inference to separate GPUs when available. `EMBED_GPU` specifies the physical GPU for embedding inference, exposed as logical device `cuda:0`.
+GPU allocation is controlled by `QWEN_GPU` for language model inference and `EMBED_GPU` for embedding inference. The embedding GPU is exposed as logical device `cuda:0`.
 
 ## Experimental reproduction
 
@@ -98,18 +98,18 @@ bash scripts/run_main.sh 42
 
 ### Main evaluation
 
-To reproduce the primary evaluation, execute BOND-RAG with a client-access budget of two across all three benchmarks and five experimental seeds:
+The primary evaluation uses a client-access budget of two across all three benchmarks and five experimental seeds:
 
 ```bash
 DATASETS="hotpot 2wiki emanual" BUDGETS="2" EMBED_GPU=1 \
 bash scripts/run_main.sh 42 43 44 45 46
 ```
 
-The experiment pipeline performs dataset preparation, local and boundary index construction, and BOND-RAG evaluation using cached query profiles. Valid intermediate artifacts are reused to avoid redundant computation. Interrupted evaluations can resume from the last completed query. Data partitions, indexes, and evaluation outputs are maintained separately for each experimental seed.
+The experiment pipeline comprises dataset preparation, local and boundary index construction, and evaluation using cached query profiles. Valid intermediate artifacts are reused, and interrupted evaluations resume from the last completed query. Data partitions, indexes, and outputs are maintained separately for each seed.
 
 ### Evaluation across client-access budgets
 
-To assess the effect of the client-access budget, vary the budget while holding the corpora, index configurations, query profiles, and reader fixed:
+The client-access budget evaluation holds the corpora, index configurations, query profiles, and reader fixed:
 
 ```bash
 DATASETS="hotpot 2wiki emanual" BUDGETS="2 3 4 5" EMBED_GPU=1 \
@@ -128,7 +128,7 @@ results/bond_rag/multiseed/seed<seed>/<dataset>/n300_ans1/B<budget>_bond_rag.jso
 
 The dataset identifiers used in the output paths are `hotpot300`, `2wiki300`, and `emanual300_train_qseed42`.
 
-Aggregate the BOND-RAG evaluation results across five runs to obtain the mean and sample standard deviation:
+Aggregation across five runs reports the mean and sample standard deviation:
 
 ```bash
 python scripts/summarize.py --budgets 2 --out results/main_summary.csv
@@ -141,7 +141,7 @@ Statistical significance is assessed using `scripts/significance.py`, which impl
 
 ### System-level measurements
 
-Measure boundary publication, boundary graph construction, and optional path exploration after index construction:
+Boundary publication, boundary graph construction, and optional path exploration are profiled after index construction:
 
 ```bash
 CUDA_VISIBLE_DEVICES=1 python scripts/measure_system.py \
@@ -150,7 +150,7 @@ CUDA_VISIBLE_DEVICES=1 python scripts/measure_system.py \
   --out results/system/hotpot42.json
 ```
 
-The measurement procedure constructs a temporary boundary graph without modifying the graph used for evaluation. It records wall-clock execution time, serialized payload sizes, the size of the integrated boundary graph, and process peak resident set size (RSS). Online retrieval and reader execution times are recorded separately by the main evaluator.
+The measurement procedure constructs a temporary boundary graph without modifying the graph used for evaluation. It records wall-clock execution time, serialized payload sizes, the size of the integrated boundary graph, and peak process resident set size. Online retrieval and reader execution times are recorded separately by the main evaluator.
 
 ## Evaluation protocol
 
@@ -176,7 +176,7 @@ scripts/
   measure_system.py   Boundary construction and path profiling
   data/               Dataset preparation and validation
 reproducibility/      Reference query digests and source fingerprints
-tests/                 Core tests (package-specific tests are also retained)
+tests/                 Core tests; package-specific tests reside in their corresponding packages
 ```
 
 The principal implementation components are organized as follows:
@@ -188,7 +188,7 @@ The principal implementation components are organized as follows:
 
 ## Citation and licensing
 
-If this implementation contributes to your research, please cite the associated paper, *BOND-RAG: Boundary-Aware Graph Collaboration for Federated Retrieval-Augmented Generation*.
+Please cite the associated paper, *BOND-RAG: Boundary-Aware Graph Collaboration for Federated Retrieval-Augmented Generation*.
 
 The source code is released under the license provided in [LICENSE](LICENSE). Third-party models, software dependencies, and datasets remain subject to their respective licenses and are not distributed as part of the source archive.
 
