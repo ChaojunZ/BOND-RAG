@@ -1,0 +1,16 @@
+{
+  "max_hops": 3,
+  "beam_width": 8,
+  "relation_hits": 32,
+  "max_facts": 24,
+  "anchor_seeds": 4,
+  "min_relation": 0.24,
+  "fact_mass": 0.65,
+  "original_mass": 0.35,
+  "prior": 0.05,
+  "semantic_backoff": true,
+  "backoff_hits": 48,
+  "evidence_bonus": 0.40,
+  "recovery_chunks": 3,
+  "weak_recovery_chunks": 4
+}

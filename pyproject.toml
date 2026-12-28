@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bond-rag"
+version = "1.0.0"
+description = "BOND-RAG: Boundary-Aware Graph Collaboration for Federated Retrieval-Augmented Generation"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10,<3.13"
+dependencies = [
+  "lightrag-hku==1.5.0",
+  "httpx>=0.27,<1",
+  "huggingface-hub>=0.28,<2",
+  "json-repair>=0.30",
+  "networkx>=3.2",
+  "numpy>=1.26,<3",
+  "pyyaml>=6.0",
+  "rapidfuzz>=3.9",
+  "sentence-transformers>=3.0,<6",
+  "torch>=2.2",
+  "pyarrow>=14",
+  "transformers>=4.46,<5",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+bond-rag = "bond_rag.runner:main"
+bond-rag-core = "bond_rag_core.cli:main"
+
+[tool.setuptools]
+packages = ["bond_rag_core", "bond_rag", "baselines", "baselines.adapters", "baselines.refs"]
+package-dir = {bond_rag_core = "src/bond_rag_core"}
+
+[tool.setuptools.package-data]
+bond_rag = ["options.default.json"]
+baselines = ["methods.json"]
+"baselines.refs" = ["REFERENCES.md"]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "src"]
+testpaths = ["tests", "bond_rag/tests", "baselines/tests", "baselines/adapters/tests"]

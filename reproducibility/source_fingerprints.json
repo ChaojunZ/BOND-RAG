@@ -1,0 +1,8 @@
+{
+  "evaluation_source": {
+    "baseline_code": "091247257f6e40540c8b5be558fbe71ef60e84fbd26565e7ba8784333c03d776",
+    "native_signature": "1209980abde7c18952a4b4f3599a21f2f6a3d306b3e0d8180f733a1ca8d874db",
+    "bond_rag_code": "3e2c3f70f3afe38912d6f97de86aad0410c90e22ffa5ebaef992edba1db021ee",
+    "runtime_code": "85b24deae7756436dffba2a9ca4f73793f12bca7d4cf7c659de3b96740d0d55f"
+  }
+}

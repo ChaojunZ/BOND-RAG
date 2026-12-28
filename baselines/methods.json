@@ -1,0 +1,12 @@
+{
+  "main_method": "bond_rag",
+  "baselines": {
+    "random": "uniform fixed-budget client selection; native random router",
+    "dense_centroid": "query-to-client document embedding centroid cosine top-B",
+    "ragroute": "Five-feature MLP with global dense top-five pseudo-labels.",
+    "mkp_qa": "Multi-label classifier with entropy-controlled stochastic gating and probability-weighted evidence fusion.",
+    "ragspot_full": "Centroid/radius routing and two-level reciprocal rank fusion.",
+    "fedgrag_route": "Graph-derived knowledge prototypes with KNN propagation for client routing.",
+    "resllm": "LLM relevance scoring using yes/no token probability differences."
+  }
+}

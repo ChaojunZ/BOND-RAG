@@ -1,0 +1,66 @@
+models:
+  qwen_api_base: http://127.0.0.1:8000/v1
+  qwen_model_name: Qwen/Qwen2.5-7B-Instruct
+  qwen_max_concurrency: 2
+  max_new_tokens: 768
+  max_input_tokens: 8192
+  temperature: 0.0
+  embedding_model_path: models/bge-m3
+  embedding_device: cuda:0
+  embedding_batch_size: 8
+  embedding_max_length: 512
+  trust_remote_code: false
+  query_prefix: ''
+data:
+  hotpot_input: data/raw/emanual_expanded/emanual300_train_qseed42/evaluation_compatible.json
+  prepared_dir: data/emanual300_train_qseed42_random_10clients_seed43
+  num_queries: 300
+  seed: 43
+  num_clients: 10
+  partition: random
+local_rag:
+  working_root: runs/emanual300_train_qseed42_random_10clients_seed43/clients
+  chunk_token_size: 700
+  chunk_overlap_token_size: 80
+  top_k: 16
+  chunk_top_k: 20
+  entity_extract_max_gleaning: 0
+  entity_extraction_use_json: true
+  max_async_llm: 2
+  max_async_embedding: 1
+  insert_batch_size: 4
+  client_index_concurrency: 1
+  cosine_threshold: 0.18
+publication:
+  boundary_hops: 1
+  max_neighbors_per_entity: 32
+  publish_descriptions: false
+  alignment_threshold: 0.8
+  alignment_name_floor: 0.64
+  relation_merge_threshold: 0.8
+  exact_name_only_for_short_names: 3
+  alignment_mutual_nn: true
+  alignment_cluster_floor: 0.7
+  boundary_confidence_floor: 0.66
+  publish_uncertain_boundaries: true
+  relation_directional_merge: true
+retrieval:
+  cloud_working_dir: runs/emanual300_train_qseed42_random_10clients_seed43/cloud
+  cloud_cosine_threshold: 0.12
+  anchor_top_k: 10
+  relation_top_k: 32
+  min_clients: 2
+  target_clients: 2
+  max_clients: 3
+  route_uncertainty_threshold: 0.4
+  max_chunks_per_client: 6
+  final_top_k: 5
+  final_evidence_chunks: 10
+  max_chunks_per_document: 2
+  unrestricted_fallback_chunks: 2
+  fallback_expansion_chunks: 2
+  entity_pointer_chunks: 2
+  local_candidate_multiplier: 5
+  pointer_strict_threshold: 0.82
+  pointer_soft_threshold: 0.55
+  reader_max_tokens: 160
